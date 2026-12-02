@@ -1,0 +1,466 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;800&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --shm-bg: #0a0e14;
+    --shm-panel: #111722;
+    --shm-border: rgba(56,189,248,0.12);
+    --shm-accent: #38bdf8;
+    --shm-accent2: #34d399;
+    --shm-warn: #f59e0b;
+    --shm-danger: #f87171;
+    --shm-text: #e2e8f0;
+    --shm-muted: #64748b;
+    --shm-grid: rgba(56,189,248,0.04);
+    --shm-mono: 'JetBrains Mono', monospace;
+    --shm-display: 'Syne', sans-serif;
+  }
+  body { background: transparent; }
+  .shm-root {
+    font-family: var(--shm-display);
+    background: var(--shm-bg);
+    color: var(--shm-text);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--shm-border);
+    min-height: 720px;
+  }
+  .shm-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--shm-border);
+    background: rgba(56,189,248,0.03);
+  }
+  .shm-logo {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .shm-logo-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, rgba(56,189,248,0.25), rgba(52,211,153,0.15));
+    border: 1px solid rgba(56,189,248,0.3);
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+  }
+  .shm-logo-text { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; color: var(--shm-accent); text-transform: uppercase; }
+  .shm-logo-sub { font-size: 10px; color: var(--shm-muted); font-family: var(--shm-mono); letter-spacing: 0.05em; }
+  .shm-status-row { display: flex; align-items: center; gap: 12px; }
+  .shm-status-pill {
+    display: flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 99px;
+    font-family: var(--shm-mono); font-size: 10px; font-weight: 500;
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .shm-status-pill.ok { background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.25); color: var(--shm-accent2); }
+  .shm-status-pill.warn { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.25); color: var(--shm-warn); }
+  .shm-status-pill.danger { background: rgba(248,113,113,0.1); border: 1px solid rgba(248,113,113,0.25); color: var(--shm-danger); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .dot.ok { background: var(--shm-accent2); box-shadow: 0 0 5px var(--shm-accent2); }
+  .dot.warn { background: var(--shm-warn); box-shadow: 0 0 5px var(--shm-warn); }
+  .dot.danger { background: var(--shm-danger); animation: blink 1s infinite; }
+  @keyframes blink { 0%,100%{ opacity:1; box-shadow:0 0 6px var(--shm-danger); } 50%{ opacity:.4; box-shadow:none; } }
+  .shm-time { font-family: var(--shm-mono); font-size: 11px; color: var(--shm-muted); }
+  .shm-body { display: grid; grid-template-columns: 240px 1fr; min-height: 680px; }
+  .shm-sidebar {
+    border-right: 1px solid var(--shm-border);
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .shm-sidebar-section { font-size: 9px; font-family: var(--shm-mono); color: var(--shm-muted); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 6px; }
+  .shm-sensor-card {
+    border: 1px solid var(--shm-border); border-radius: 10px;
+    padding: 10px 12px; background: var(--shm-panel);
+    cursor: pointer; transition: border-color 0.2s;
+  }
+  .shm-sensor-card:hover { border-color: rgba(56,189,248,0.3); }
+  .shm-sensor-card.active { border-color: rgba(56,189,248,0.5); background: rgba(56,189,248,0.05); }
+  .shm-sensor-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .shm-sensor-name { font-size: 11px; font-weight: 600; color: var(--shm-text); font-family: var(--shm-mono); }
+  .shm-sensor-id { font-size: 9px; color: var(--shm-muted); font-family: var(--shm-mono); }
+  .shm-sensor-value { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; color: var(--shm-accent); }
+  .shm-sensor-unit { font-size: 10px; color: var(--shm-muted); font-family: var(--shm-mono); }
+  .shm-sensor-bar { height: 3px; background: rgba(56,189,248,0.1); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .shm-sensor-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+  .shm-sensor-fill.ok { background: var(--shm-accent2); }
+  .shm-sensor-fill.warn { background: var(--shm-warn); }
+  .shm-sensor-fill.danger { background: var(--shm-danger); }
+  .shm-main { display: flex; flex-direction: column; }
+  .shm-metrics { display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; border-bottom: 1px solid var(--shm-border); }
+  .shm-metric {
+    padding: 14px 16px; background: var(--shm-panel);
+    border-right: 1px solid var(--shm-border);
+  }
+  .shm-metric:last-child { border-right: none; }
+  .shm-metric-label { font-size: 9px; font-family: var(--shm-mono); color: var(--shm-muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 6px; }
+  .shm-metric-value { font-size: 22px; font-weight: 800; letter-spacing: -0.04em; }
+  .shm-metric-value.accent { color: var(--shm-accent); }
+  .shm-metric-value.ok { color: var(--shm-accent2); }
+  .shm-metric-value.warn { color: var(--shm-warn); }
+  .shm-metric-value.danger { color: var(--shm-danger); }
+  .shm-metric-delta { font-size: 10px; font-family: var(--shm-mono); color: var(--shm-muted); margin-top: 2px; }
+  .shm-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; flex: 1; }
+  .shm-chart-panel {
+    padding: 14px 16px; background: var(--shm-panel);
+    border-right: 1px solid var(--shm-border);
+    border-bottom: 1px solid var(--shm-border);
+  }
+  .shm-chart-title { font-size: 10px; font-family: var(--shm-mono); color: var(--shm-muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+  .shm-chart-badge { font-size: 9px; padding: 2px 7px; border-radius: 99px; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.2); color: var(--shm-accent); }
+  canvas { display: block; }
+  .shm-alerts { border-top: 1px solid var(--shm-border); padding: 12px 16px; background: var(--shm-panel); }
+  .shm-alerts-header { font-size: 9px; font-family: var(--shm-mono); color: var(--shm-muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+  .shm-alert-list { display: flex; flex-direction: column; gap: 5px; }
+  .shm-alert-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px; border-radius: 6px;
+    font-family: var(--shm-mono); font-size: 10px;
+    border: 1px solid transparent;
+  }
+  .shm-alert-item.warn { background: rgba(245,158,11,0.07); border-color: rgba(245,158,11,0.2); color: #fbbf24; }
+  .shm-alert-item.danger { background: rgba(248,113,113,0.07); border-color: rgba(248,113,113,0.2); color: var(--shm-danger); }
+  .shm-alert-item.ok { background: rgba(52,211,153,0.05); border-color: rgba(52,211,153,0.15); color: var(--shm-accent2); }
+  .shm-alert-msg { flex: 1; }
+  .shm-alert-time { color: var(--shm-muted); font-size: 9px; }
+  .shm-ml-panel { padding: 12px 16px; border-bottom: 1px solid var(--shm-border); }
+  .shm-ml-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .shm-ml-label { font-size: 10px; font-family: var(--shm-mono); color: var(--shm-muted); width: 100px; flex-shrink: 0; }
+  .shm-ml-bar { flex: 1; height: 4px; background: rgba(255,255,255,0.05); border-radius: 2px; overflow: hidden; }
+  .shm-ml-fill { height: 100%; border-radius: 2px; }
+  .shm-ml-pct { font-size: 10px; font-family: var(--shm-mono); width: 36px; text-align: right; }
+</style>
+
+<div class="shm-root">
+  <div class="shm-header">
+    <div class="shm-logo">
+      <div class="shm-logo-icon" aria-hidden="true"><i class="ti ti-radar" style="font-size:16px;color:#38bdf8;"></i></div>
+      <div>
+        <div class="shm-logo-text">StructSense AI</div>
+        <div class="shm-logo-sub">Structural Health Monitoring System v2.1</div>
+      </div>
+    </div>
+    <div class="shm-status-row">
+      <div class="shm-status-pill warn"><div class="dot warn"></div>1 Warning Active</div>
+      <div class="shm-status-pill ok"><div class="dot ok"></div>System Online</div>
+      <div class="shm-time" id="clock">—</div>
+    </div>
+  </div>
+
+  <div class="shm-body">
+    <div class="shm-sidebar">
+      <div>
+        <div class="shm-sidebar-section">Sensor Network</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="shm-sensor-card active" id="sc0">
+            <div class="shm-sensor-header">
+              <span class="shm-sensor-name">MPU6050</span>
+              <span class="shm-sensor-id">S-001 · Node A</span>
+            </div>
+            <span class="shm-sensor-value" id="sv0">2.14</span>
+            <span class="shm-sensor-unit"> m/s²</span>
+            <div class="shm-sensor-bar"><div class="shm-sensor-fill ok" id="sf0" style="width:42%;"></div></div>
+          </div>
+          <div class="shm-sensor-card" id="sc1">
+            <div class="shm-sensor-header">
+              <span class="shm-sensor-name">Strain Gauge</span>
+              <span class="shm-sensor-id">S-002 · Mid-Span</span>
+            </div>
+            <span class="shm-sensor-value" id="sv1" style="color:#f59e0b;">847</span>
+            <span class="shm-sensor-unit"> μɛ</span>
+            <div class="shm-sensor-bar"><div class="shm-sensor-fill warn" id="sf1" style="width:72%;"></div></div>
+          </div>
+          <div class="shm-sensor-card" id="sc2">
+            <div class="shm-sensor-header">
+              <span class="shm-sensor-name">Displacement</span>
+              <span class="shm-sensor-id">S-003 · Node B</span>
+            </div>
+            <span class="shm-sensor-value" id="sv2">3.82</span>
+            <span class="shm-sensor-unit"> mm</span>
+            <div class="shm-sensor-bar"><div class="shm-sensor-fill ok" id="sf2" style="width:38%;"></div></div>
+          </div>
+          <div class="shm-sensor-card" id="sc3">
+            <div class="shm-sensor-header">
+              <span class="shm-sensor-name">Temperature</span>
+              <span class="shm-sensor-id">S-004 · Ambient</span>
+            </div>
+            <span class="shm-sensor-value" id="sv3">27.4</span>
+            <span class="shm-sensor-unit"> °C</span>
+            <div class="shm-sensor-bar"><div class="shm-sensor-fill ok" id="sf3" style="width:55%;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="shm-sidebar-section">ML Model — Confidence</div>
+        <div style="background:var(--shm-bg);border:1px solid var(--shm-border);border-radius:10px;padding:10px;">
+          <div class="shm-ml-row">
+            <span class="shm-ml-label">Normal</span>
+            <div class="shm-ml-bar"><div class="shm-ml-fill" style="width:68%;background:var(--shm-accent2);"></div></div>
+            <span class="shm-ml-pct" style="color:var(--shm-accent2);">68%</span>
+          </div>
+          <div class="shm-ml-row">
+            <span class="shm-ml-label">Micro-crack</span>
+            <div class="shm-ml-bar"><div class="shm-ml-fill" style="width:22%;background:var(--shm-warn);"></div></div>
+            <span class="shm-ml-pct" style="color:var(--shm-warn);">22%</span>
+          </div>
+          <div class="shm-ml-row">
+            <span class="shm-ml-label">Overload</span>
+            <div class="shm-ml-bar"><div class="shm-ml-fill" style="width:7%;background:var(--shm-danger);"></div></div>
+            <span class="shm-ml-pct" style="color:var(--shm-danger);">7%</span>
+          </div>
+          <div class="shm-ml-row" style="margin-bottom:0;">
+            <span class="shm-ml-label">Corrosion</span>
+            <div class="shm-ml-bar"><div class="shm-ml-fill" style="width:3%;background:var(--shm-muted);"></div></div>
+            <span class="shm-ml-pct" style="color:var(--shm-muted);">3%</span>
+          </div>
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--shm-border);font-size:9px;font-family:var(--shm-mono);color:var(--shm-muted);">
+            Model: RandomForest · Acc: 96.4% · Updated 2s ago
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="shm-sidebar-section">Structure Info</div>
+        <div style="font-family:var(--shm-mono);font-size:10px;color:var(--shm-muted);line-height:1.8;">
+          <div>Type: <span style="color:var(--shm-text);">Simply Supported Beam</span></div>
+          <div>Span: <span style="color:var(--shm-text);">1200mm</span></div>
+          <div>Material: <span style="color:var(--shm-text);">Mild Steel</span></div>
+          <div>Max Load: <span style="color:var(--shm-text);">2.5 kN</span></div>
+          <div>MCU: <span style="color:var(--shm-text);">ESP32 @ 240MHz</span></div>
+          <div>Sample Rate: <span style="color:var(--shm-text);">100 Hz</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="shm-main">
+      <div class="shm-metrics">
+        <div class="shm-metric">
+          <div class="shm-metric-label">Peak Vibration</div>
+          <div class="shm-metric-value accent" id="m0">2.14</div>
+          <div class="shm-metric-delta">m/s² · Threshold: 5.0</div>
+        </div>
+        <div class="shm-metric">
+          <div class="shm-metric-label">Max Strain</div>
+          <div class="shm-metric-value warn" id="m1">847</div>
+          <div class="shm-metric-delta">μɛ · Threshold: 900</div>
+        </div>
+        <div class="shm-metric">
+          <div class="shm-metric-label">Natural Freq.</div>
+          <div class="shm-metric-value ok" id="m2">18.4</div>
+          <div class="shm-metric-delta">Hz · Baseline: 19.2</div>
+        </div>
+        <div class="shm-metric">
+          <div class="shm-metric-label">Safety Index</div>
+          <div class="shm-metric-value warn" id="m3">74%</div>
+          <div class="shm-metric-delta">↓ from 91% (7d avg)</div>
+        </div>
+      </div>
+
+      <div class="shm-charts">
+        <div class="shm-chart-panel" style="border-bottom:1px solid var(--shm-border);">
+          <div class="shm-chart-title">
+            Vibration — Real-time (m/s²)
+            <span class="shm-chart-badge">LIVE</span>
+          </div>
+          <div style="position:relative;width:100%;height:140px;">
+            <canvas id="vibChart" role="img" aria-label="Real-time vibration waveform">Live accelerometer readings from MPU6050</canvas>
+          </div>
+        </div>
+        <div class="shm-chart-panel" style="border-right:none;border-bottom:1px solid var(--shm-border);">
+          <div class="shm-chart-title">
+            Strain — 60s History (μɛ)
+            <span class="shm-chart-badge">S-002</span>
+          </div>
+          <div style="position:relative;width:100%;height:140px;">
+            <canvas id="strainChart" role="img" aria-label="60-second strain history">Strain gauge readings over last 60 seconds</canvas>
+          </div>
+        </div>
+        <div class="shm-chart-panel" style="border-bottom:none;">
+          <div class="shm-chart-title">
+            FFT — Frequency Spectrum
+            <span class="shm-chart-badge" style="background:rgba(52,211,153,0.1);border-color:rgba(52,211,153,0.25);color:var(--shm-accent2);">ANALYSIS</span>
+          </div>
+          <div style="position:relative;width:100%;height:140px;">
+            <canvas id="fftChart" role="img" aria-label="Frequency domain analysis">FFT frequency spectrum of vibration signal</canvas>
+          </div>
+        </div>
+        <div class="shm-chart-panel" style="border-right:none;border-bottom:none;">
+          <div class="shm-chart-title">
+            Anomaly Score — ML Output
+            <span class="shm-chart-badge" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.25);color:var(--shm-warn);">ALERT</span>
+          </div>
+          <div style="position:relative;width:100%;height:140px;">
+            <canvas id="anomalyChart" role="img" aria-label="ML anomaly detection score over time">Anomaly detection confidence score from machine learning model</canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="shm-alerts">
+        <div class="shm-alerts-header"><i class="ti ti-bell" aria-hidden="true" style="font-size:11px;margin-right:4px;"></i>System Alerts & Events</div>
+        <div class="shm-alert-list" id="alertList">
+          <div class="shm-alert-item warn">
+            <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+            <span class="shm-alert-msg">Strain S-002 at 94% of threshold — micro-crack pattern detected</span>
+            <span class="shm-alert-time">12s ago</span>
+          </div>
+          <div class="shm-alert-item ok">
+            <i class="ti ti-check" aria-hidden="true"></i>
+            <span class="shm-alert-msg">ML model retrained — accuracy improved to 96.4%</span>
+            <span class="shm-alert-time">2m ago</span>
+          </div>
+          <div class="shm-alert-item ok">
+            <i class="ti ti-activity" aria-hidden="true"></i>
+            <span class="shm-alert-msg">Natural frequency stable — no structural damping loss</span>
+            <span class="shm-alert-time">8m ago</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const mono = "'JetBrains Mono', monospace";
+const gridColor = 'rgba(56,189,248,0.07)';
+const tickColor = '#475569';
+const N = 60;
+let vibData = Array.from({length:N}, (_,i) => Math.sin(i*0.4)*0.8 + Math.random()*0.3);
+let strainData = Array.from({length:N}, (_,i) => 780 + Math.sin(i*0.15)*40 + Math.random()*15);
+let anomalyData = Array.from({length:N}, (_,i) => Math.max(0, Math.min(1, 0.2 + i/N*0.3 + Math.random()*0.08)));
+const fftMags = [0.05,0.08,0.12,0.22,0.61,1.0,0.72,0.18,0.09,0.06,0.04,0.08,0.29,0.11,0.05,0.03,0.02];
+const fftFreqs = [2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,32,34];
+
+const baseOpts = {
+  responsive: true, maintainAspectRatio: false, animation: false,
+  plugins: { legend: { display: false }, tooltip: { enabled: false } }
+};
+
+const vibChart = new Chart(document.getElementById('vibChart'), {
+  type: 'line',
+  data: {
+    labels: Array.from({length:N}, (_,i)=>i),
+    datasets: [{
+      data: [...vibData], borderColor: '#38bdf8', borderWidth: 1.5,
+      pointRadius: 0, fill: true,
+      backgroundColor: (ctx) => {
+        const g = ctx.chart.ctx.createLinearGradient(0,0,0,120);
+        g.addColorStop(0,'rgba(56,189,248,0.18)');
+        g.addColorStop(1,'rgba(56,189,248,0)');
+        return g;
+      },
+      tension: 0.4
+    }]
+  },
+  options: { ...baseOpts, scales: {
+    x: { display: false },
+    y: { min: -3, max: 3, grid: { color: gridColor }, ticks: { color: tickColor, font: { family: mono, size: 9 }, stepSize: 1.5, callback: v => v.toFixed(1) } }
+  }}
+});
+
+const strainChart = new Chart(document.getElementById('strainChart'), {
+  type: 'line',
+  data: {
+    labels: Array.from({length:N}, (_,i)=>i),
+    datasets: [{
+      data: [...strainData], borderColor: '#f59e0b', borderWidth: 1.5,
+      pointRadius: 0, fill: true,
+      backgroundColor: 'rgba(245,158,11,0.08)', tension: 0.4
+    }, {
+      data: Array(N).fill(900), borderColor: 'rgba(248,113,113,0.5)', borderWidth: 1,
+      borderDash: [4,3], pointRadius: 0, fill: false
+    }]
+  },
+  options: { ...baseOpts, scales: {
+    x: { display: false },
+    y: { min: 600, max: 1000, grid: { color: gridColor }, ticks: { color: tickColor, font: { family: mono, size: 9 }, callback: v => v } }
+  }}
+});
+
+const fftChart = new Chart(document.getElementById('fftChart'), {
+  type: 'bar',
+  data: {
+    labels: fftFreqs.map(f=>f+'Hz'),
+    datasets: [{
+      data: fftMags,
+      backgroundColor: fftMags.map(m => m > 0.8 ? 'rgba(52,211,153,0.7)' : m > 0.4 ? 'rgba(56,189,248,0.5)' : 'rgba(56,189,248,0.2)'),
+      borderColor: fftMags.map(m => m > 0.8 ? '#34d399' : '#38bdf8'),
+      borderWidth: 1, borderRadius: 2
+    }]
+  },
+  options: { ...baseOpts, scales: {
+    x: { grid: { display: false }, ticks: { color: tickColor, font: { family: mono, size: 8 }, maxRotation: 45 } },
+    y: { min: 0, max: 1.1, grid: { color: gridColor }, ticks: { color: tickColor, font: { family: mono, size: 9 }, callback: v => v.toFixed(1) } }
+  }}
+});
+
+const anomalyChart = new Chart(document.getElementById('anomalyChart'), {
+  type: 'line',
+  data: {
+    labels: Array.from({length:N}, (_,i)=>i),
+    datasets: [{
+      data: [...anomalyData],
+      borderColor: ctx => {
+        const v = ctx.dataset.data[ctx.dataIndex];
+        return v > 0.6 ? '#f87171' : v > 0.4 ? '#f59e0b' : '#34d399';
+      },
+      segment: {
+        borderColor: ctx => {
+          const v = ctx.p1.parsed.y;
+          return v > 0.6 ? '#f87171' : v > 0.4 ? '#f59e0b' : '#34d399';
+        }
+      },
+      borderWidth: 2, pointRadius: 0, fill: true,
+      backgroundColor: 'rgba(245,158,11,0.06)', tension: 0.4
+    }, {
+      data: Array(N).fill(0.6),
+      borderColor: 'rgba(248,113,113,0.4)', borderWidth: 1,
+      borderDash: [4,3], pointRadius: 0, fill: false
+    }]
+  },
+  options: { ...baseOpts, scales: {
+    x: { display: false },
+    y: { min: 0, max: 1, grid: { color: gridColor }, ticks: { color: tickColor, font: { family: mono, size: 9 }, stepSize: 0.25, callback: v => (v*100).toFixed(0)+'%' } }
+  }}
+});
+
+function tick() {
+  const t = Date.now()/1000;
+  const newVib = Math.sin(t*6.28*12)*1.2 + Math.sin(t*6.28*18)*0.4 + (Math.random()-0.5)*0.3;
+  const newStrain = 820 + Math.sin(t*0.8)*35 + Math.random()*20;
+  const newAnomaly = Math.max(0, Math.min(0.95, anomalyData[anomalyData.length-1] + (Math.random()-0.45)*0.04));
+
+  vibData.shift(); vibData.push(newVib);
+  strainData.shift(); strainData.push(newStrain);
+  anomalyData.shift(); anomalyData.push(newAnomaly);
+
+  vibChart.data.datasets[0].data = [...vibData];
+  strainChart.data.datasets[0].data = [...strainData];
+  anomalyChart.data.datasets[0].data = [...anomalyData];
+
+  vibChart.update('none');
+  strainChart.update('none');
+  anomalyChart.update('none');
+
+  document.getElementById('sv0').textContent = Math.abs(newVib).toFixed(2);
+  document.getElementById('sv1').textContent = Math.round(newStrain);
+  document.getElementById('sf0').style.width = (Math.abs(newVib)/5*100).toFixed(1)+'%';
+  document.getElementById('sf1').style.width = (newStrain/1000*100).toFixed(1)+'%';
+  document.getElementById('sf1').className = 'shm-sensor-fill ' + (newStrain>900?'danger':newStrain>800?'warn':'ok');
+
+  const strainPct = Math.round(newStrain/900*100);
+  document.getElementById('m1').textContent = Math.round(newStrain);
+
+  const anomScore = newAnomaly;
+  const safetyIdx = Math.round(100 - anomScore*40 - (newStrain>850?10:0));
+  document.getElementById('m3').textContent = safetyIdx+'%';
+  document.getElementById('m3').className = 'shm-metric-value ' + (safetyIdx<70?'danger':safetyIdx<80?'warn':'ok');
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('en-GB', {hour12:false}) + ' UTC+6';
+}
+
+updateClock();
+setInterval(tick, 200);
+setInterval(updateClock, 1000);
+</script>
